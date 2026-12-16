@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EV Cost Calculator</title>
+  <meta name="description" content="Work out the running costs and efficiency of an electric car, offline.">
+  <meta name="theme-color" content="#0f1714">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1><span class="bolt" aria-hidden="true">⚡</span> EV Cost</h1>
+    <div class="prefs">
+      <label>Distance
+        <select id="distUnit"><option value="mi">miles</option><option value="km">km</option></select>
+      </label>
+      <label>Currency
+        <select id="currency">
+          <option value="GBP">£</option><option value="EUR">€</option><option value="USD">$</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <section class="headline" aria-live="polite">
+    <div><span class="big" id="hCostPerDist">–</span><span class="lbl" id="hCostPerDistLbl">per mile</span></div>
+    <div><span class="big" id="hRange">–</span><span class="lbl">range</span></div>
+    <div><span class="big" id="hAnnual">–</span><span class="lbl">per year</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="costs">Costs</button>
+    <button role="tab" aria-selected="false" data-tab="trip">Trip</button>
+    <button role="tab" aria-selected="false" data-tab="charge">Charge</button>
+  </nav>
+
+  <main>
+    <!-- Running costs -->
+    <div class="panel" data-panel="costs">
+      <fieldset>
+        <legend>Vehicle</legend>
+        <label>Usable battery <span class="in"><input id="battery" type="number" inputmode="decimal" min="1" step="0.1"><i>kWh</i></span></label>
+        <label>Efficiency
+          <span class="in"><input id="eff" type="number" inputmode="decimal" min="0" step="0.1">
+          <select id="effUnit"></select></span>
+        </label>
+        <label>Charging losses <span class="in"><input id="loss" type="number" inputmode="decimal" min="0" max="50" step="1"><i>%</i></span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Electricity</legend>
+        <label>Home price <span class="in"><b class="cur"></b><input id="homePrice" type="number" inputmode="decimal" min="0" step="0.001"><i>/kWh</i></span></label>
+        <label>Public price <span class="in"><b class="cur"></b><input id="publicPrice" type="number" inputmode="decimal" min="0" step="0.001"><i>/kWh</i></span></label>
+        <label>Charged at home <span class="in range"><input id="homeShare" type="range" min="0" max="100" step="5"><output id="homeShareOut"></output></span></label>
+        <p class="note">Blended price: <strong id="blended">–</strong>/kWh</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Usage</legend>
+        <label>Distance per year <span class="in"><input id="annual" type="number" inputmode="numeric" min="0" step="500"><i class="du"></i></span></label>
+      </fieldset>
+
+      <dl class="results" id="evResults"></dl>
+
+      <fieldset>
+        <legend>Compare with petrol / diesel</legend>
+        <label>Fuel economy
+          <span class="in"><input id="fuelEcon" type="number" inputmode="decimal" min="0" step="0.1">
+          <select id="fuelUnit"></select></span>
+        </label>
+        <label>Fuel price <span class="in"><b class="cur"></b><input id="fuelPrice" type="number" inputmode="decimal" min="0" step="0.01"><i>/litre</i></span></label>
+      </fieldset>
+      <dl class="results" id="fuelResults"></dl>
+    </div>
+
+    <!-- Trip -->
+    <div class="panel" data-panel="trip" hidden>
+      <fieldset>
+        <legend>Trip</legend>
+        <label>Distance <span class="in"><input id="tripDist" type="number" inputmode="decimal" min="0" step="1"><i class="du"></i></span></label>
+        <label>Price for this trip <span class="in"><b class="cur"></b><input id="tripPrice" type="number" inputmode="decimal" min="0" step="0.001"><i>/kWh</i></span></label>
+        <p class="note">Uses the vehicle settings from Costs. Leave price empty to use the blended price.</p>
+      </fieldset>
+      <dl class="results" id="tripResults"></dl>
+    </div>
+
+    <!-- Charge session -->
+    <div class="panel" data-panel="charge" hidden>
+      <fieldset>
+        <legend>Charging session</legend>
+        <label>From <span class="in"><input id="fromPct" type="number" inputmode="numeric" min="0" max="100" step="1"><i>%</i></span></label>
+        <label>To <span class="in"><input id="toPct" type="number" inputmode="numeric" min="0" max="100" step="1"><i>%</i></span></label>
+        <label>Charger power <span class="in"><input id="chargerKW" type="number" inputmode="decimal" min="0" step="0.1"><i>kW</i></span></label>
+        <label>Price <span class="in"><b class="cur"></b><input id="sessionPrice" type="number" inputmode="decimal" min="0" step="0.001"><i>/kWh</i></span></label>
+        <p class="note">Time assumes constant power; DC charging slows above about 80%.</p>
+      </fieldset>
+      <dl class="results" id="chargeResults"></dl>
+    </div>
+  </main>
+
+  <footer>
+    <button id="reset" type="button" class="link">Reset to defaults</button>
+    <span>Works offline · settings stay on this device</span>
+  </footer>
+</body>
+</html>
